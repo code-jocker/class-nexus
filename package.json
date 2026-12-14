@@ -1,12 +1,13 @@
 {
-  "name": "syllabus-engine",
-  "version": "0.1.0",
+  "name": "class-nexus",
+  "version": "1.0.0",
   "private": true,
   "scripts": {
     "dev": "next dev --turbo",
     "build": "next build",
-    "start": "next start",
-    "lint": "next lint"
+    "start": "next start --hostname 0.0.0.0 --port ${PORT:-8080}",
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit"
   },
   "dependencies": {
     "@codesandbox/sandpack-react": "^2.19.10",
@@ -29,6 +30,7 @@
     "@types/node": "^22.10.10",
     "@types/react": "^19.0.8",
     "@types/react-dom": "^19.0.3",
+    "eslint": "^9.0.0",
     "postcss": "^8.5.1",
     "tailwindcss": "^4.0.0",
     "typescript": "^5.7.3"
