@@ -61,10 +61,9 @@ When these deployment changes are merged into `main`, use `git clone https://git
 node --version
 npm ci
 npm run typecheck
-npm run build
 ```
 
-Use Node.js 22 or newer. If either validation command fails, stop and fix the reported errors before deploying.
+Use Node.js 22 or newer. If type checking fails, stop and fix the reported errors before deploying. Run the production build after setting the Firebase web configuration in Step 5.
 
 ## 5. Read the Firebase Web App configuration
 
@@ -94,9 +93,17 @@ Check that the project ID is correct without printing the API key:
 test "$NEXT_PUBLIC_FIREBASE_PROJECT_ID" = "clever-c5b37" && echo "Firebase project configured"
 ```
 
-## 6. Deploy the Next.js application to Cloud Run
+## 6. Build and deploy the Next.js application to Cloud Run
 
-The Firebase client configuration must be present during the Next.js build because `NEXT_PUBLIC_*` values are embedded in the browser bundle. The same values are also set at runtime.
+Run a local production build once with the configuration exported above:
+
+```bash
+npm run build
+```
+
+If it fails, stop and fix the errors before deploying.
+
+The Firebase client configuration must be present during the Next.js build because `NEXT_PUBLIC_*` values are embedded in the browser bundle. The same values are are also set at runtime. The Cloud Run source build uses the `--set-build-env-vars` values below.
 
 ```bash
 gcloud run deploy class-nexus-web \
@@ -109,7 +116,7 @@ gcloud run deploy class-nexus-web \
   --set-env-vars "NEXT_PUBLIC_FIREBASE_API_KEY=$NEXT_PUBLIC_FIREBASE_API_KEY,NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN=$NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN,NEXT_PUBLIC_FIREBASE_PROJECT_ID=$NEXT_PUBLIC_FIREBASE_PROJECT_ID,NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET=$NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET,NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID=$NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID,NEXT_PUBLIC_FIREBASE_APP_ID=$NEXT_PUBLIC_FIREBASE_APP_ID"
 ```
 
-Cloud Run will build the Dockerfile, build the Next.js app and start it on port 8080. Wait for the deployment to finish, then inspect the service:
+Cloud Run will use Google Cloud Buildpacks to install dependencies, build the Next.js app and start it on port 8080. Wait for the deployment to finish, then inspect the service:
 
 ```bash
 gcloud run services describe class-nexus-web \
@@ -127,8 +134,13 @@ Install Firebase CLI in Cloud Shell and sign in if prompted:
 ```bash
 npm install --global firebase-tools
 firebase login
-firebase use clever-c5b37
 firebase hosting:sites:list --project clever-c5b37
+```
+
+If the project has no Hosting site yet, create its default site with:
+
+```bash
+firebase hosting:sites:create clever-c5b37 --project clever-c5b37
 ```
 
 The repository's `firebase.json` routes all Hosting paths to the Cloud Run service `class-nexus-web` in `europe-west1`. Deploy Hosting only:
