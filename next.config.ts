@@ -1,8 +1,8 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  output: "export",
-  trailingSlash: true,
+  // Class Nexus uses Next.js server actions and route handlers.
+  // Do not enable output: "export"; the app needs a Node.js runtime.
   reactStrictMode: true,
   images: {
     unoptimized: true,
