@@ -103,7 +103,7 @@ npm run build
 
 If it fails, stop and fix the errors before deploying.
 
-The Firebase client configuration must be present during the Next.js build because `NEXT_PUBLIC_*` values are embedded in the browser bundle. The same values are are also set at runtime. The Cloud Run source build uses the `--set-build-env-vars` values below.
+The Firebase client configuration must be present during the Next.js build because `NEXT_PUBLIC_*` values are embedded in the browser bundle. The same values are also set at runtime. The Cloud Run source build uses the `--set-build-env-vars` values below.
 
 ```bash
 gcloud run deploy class-nexus-web \
@@ -187,9 +187,6 @@ cd ~/class-nexus
 git pull
 npm ci
 npm run typecheck
-npm run build
-gcloud run deploy class-nexus-web --source . --project clever-c5b37 --region europe-west1
-firebase deploy --only hosting --project clever-c5b37
 ```
 
-If you change Firebase Web App configuration, repeat the full Cloud Run deploy and pass the updated `--set-build-env-vars` and `--set-env-vars` values.
+Then repeat Step 5 if this is a new Cloud Shell session, run `npm run build`, and repeat the full Cloud Run deploy command from Step 6 followed by the Firebase Hosting deploy from Step 7. The `NEXT_PUBLIC_*` build variables must be supplied on every Cloud Run source build.
