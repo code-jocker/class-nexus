@@ -1,9 +1,0 @@
-node_modules
-.next
-.git
-.gitignore
-.env
-.env.*
-!.env.production
-npm-debug.log*
-.DS_Store
