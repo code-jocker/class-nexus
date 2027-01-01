@@ -4,17 +4,17 @@ const checks = [
   {
     path: "firestore.rules",
     forbidden: [
-      /allow\\s+read\\s*,\\s*write\\s*:\\s*if\\s+true\\s*;/i,
-      /allow\\s+read\\s*:\\s*if\\s+true\\s*;/i,
-      /allow\\s+write\\s*:\\s*if\\s+true\\s*;/i,
+      /allow\s+read\s*,\s*write\s*:\s*if\s+true\s*;/i,
+      /allow\s+read\s*:\s*if\s+true\s*;/i,
+      /allow\s+write\s*:\s*if\s+true\s*;/i,
     ],
   },
   {
     path: "storage.rules",
     forbidden: [
-      /allow\\s+read\\s*,\\s*write\\s*:\\s*if\\s+true\\s*;/i,
-      /allow\\s+read\\s*:\\s*if\\s+true\\s*;/i,
-      /allow\\s+write\\s*:\\s*if\\s+true\\s*;/i,
+      /allow\s+read\s*,\s*write\s*:\s*if\s+true\s*;/i,
+      /allow\s+read\s*:\s*if\s+true\s*;/i,
+      /allow\s+write\s*:\s*if\s+true\s*;/i,
     ],
   },
 ];
@@ -34,10 +34,10 @@ for (const check of checks) {
 const authPath = "lib/auth.ts";
 const authSource = readFileSync(authPath, "utf8");
 const legacyCredentialPatterns = [
-  { pattern: /passwordHash\\s*:\\s*data\\.password/, reason: "registration stores the submitted password in the profile document" },
-  { pattern: /found\\.passwordHash\\s*=\\s*newPassword/, reason: "password reset writes the submitted password into the profile document" },
-  { pattern: /found\\.passwordHash\\s*!==\\s*password/, reason: "student login compares a submitted password against a client-readable profile field" },
-  { pattern: /recoveryCode:\\s*code/, reason: "password recovery returns the recovery code to the browser" },
+  { pattern: /passwordHash\s*:\s*data\.password/, reason: "registration stores the submitted password in the profile document" },
+  { pattern: /found\.passwordHash\s*=\s*newPassword/, reason: "password reset writes the submitted password into the profile document" },
+  { pattern: /found\.passwordHash\s*!==\s*password/, reason: "student login compares a submitted password against a client-readable profile field" },
+  { pattern: /recoveryCode:\s*code/, reason: "password recovery returns the recovery code to the browser" },
 ];
 for (const item of legacyCredentialPatterns) {
   if (item.pattern.test(authSource)) {
