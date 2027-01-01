@@ -21,6 +21,9 @@ jobs:
           node-version: 24
           cache: npm
 
+      - name: Block unsafe Firebase rules
+        run: node scripts/check-firebase-rules.mjs
+
       - name: Install web dependencies
         run: npm ci
 
