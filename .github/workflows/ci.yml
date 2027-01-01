@@ -1,0 +1,49 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Install web dependencies
+        run: npm ci
+
+      - name: Type-check web app
+        run: npx tsc --noEmit
+        env:
+          NEXT_PUBLIC_FIREBASE_API_KEY: ci-placeholder
+          NEXT_PUBLIC_FIREBASE_PROJECT_ID: clever-c5b37
+          NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN: clever-c5b37.firebaseapp.com
+          NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET: clever-c5b37.firebasestorage.app
+
+      - name: Build static web app
+        run: npm run build
+        env:
+          NEXT_PUBLIC_FIREBASE_API_KEY: ci-placeholder
+          NEXT_PUBLIC_FIREBASE_PROJECT_ID: clever-c5b37
+          NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN: clever-c5b37.firebaseapp.com
+          NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET: clever-c5b37.firebasestorage.app
+
+      - name: Install Functions dependencies
+        working-directory: functions
+        run: npm install
+
+      - name: Build Cloud Functions
+        working-directory: functions
+        run: npm run build
