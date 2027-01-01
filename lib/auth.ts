@@ -65,13 +65,6 @@ export function getAdminSession(): UserProfile | null {
       return null;
     }
 
-    if (session.role === "teacher" && (session.fullName === "Teacher Admin" || !session.fullName)) {
-      session.fullName = "Josef Marie";
-      try {
-        localStorage.setItem(ADMIN_SESSION_KEY, JSON.stringify(session));
-      } catch (e) {}
-    }
-
     return session;
   } catch (e) {
     return null;
