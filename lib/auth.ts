@@ -563,8 +563,6 @@ export async function checkUsernameAvailability(
 // ----------------------------------------------------
 // PASSWORD RECOVERY & RESET CODE FLOW
 // ----------------------------------------------------
-const MASTER_TEACHER_RESET_PASSCODE = "998877"; // Emergency offline bypass for classroom teachers
-
 export async function requestPasswordReset(
   identifier: string
 ): Promise<{ success: boolean; message: string; recoveryCode?: string }> {
@@ -634,13 +632,12 @@ export async function resetPasswordWithRecoveryCode(
     return { success: false, message: "Account not found." };
   }
 
-  // Allow either active 6-digit recovery code or the master teacher emergency bypass
-  const isMasterBypass = trimmedCode === MASTER_TEACHER_RESET_PASSCODE;
-  const isCodeValid = found.recoveryCode && 
-    found.recoveryCode === trimmedCode && 
+  // Only the account's active, unexpired recovery code is accepted.
+  const isCodeValid = found.recoveryCode &&
+    found.recoveryCode === trimmedCode &&
     (!found.recoveryCodeExpiresAt || Date.now() <= found.recoveryCodeExpiresAt);
 
-  if (!isMasterBypass && !isCodeValid) {
+  if (!isCodeValid) {
     return { success: false, message: "Invalid or expired recovery code. Please request a new one." };
   }
 
@@ -659,7 +656,7 @@ export async function resetPasswordWithRecoveryCode(
     userEmail: found.email || `${found.username} (No Email)`,
     userLevel: found.level,
     action: "PASSWORD_RESET_COMPLETED",
-    details: `Password successfully updated via recovery code verification (${isMasterBypass ? 'Teacher Override' : 'Student Code'}).`,
+    details: "Password successfully updated via recovery code verification.",
   });
 
   return { success: true, message: "Password reset successful! You can now log in." };
