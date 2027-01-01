@@ -7,8 +7,9 @@
 const BASE32_ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567";
 
 // Default admin TOTP secret (Base32 format, 32 characters)
-export const DEFAULT_ADMIN_TOTP_SECRET = 
-  process.env.NEXT_PUBLIC_ADMIN_TOTP_SECRET || "MZXW6YTBOJUW4ZZAMZXW6YTBOJUW4ZZA";
+// No client-side default secret. Any replacement MFA factor must be provisioned
+// per account and verified by a trusted server-side identity provider.
+export const DEFAULT_ADMIN_TOTP_SECRET = "";
 
 /**
  * Decodes a Base32 string into a Uint8Array byte buffer
