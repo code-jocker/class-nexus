@@ -21,10 +21,10 @@ jobs:
 
       - name: Check deployment credentials
         env:
-          FIREBASE_SERVICE_ACCOUNT_JSON: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_CLEVER_C5B37 }}
+          FIREBASE_SERVICE_ACCOUNT_JSON: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_CLASS_NEXUS_2B7DB }}
         run: |
           if [ -z "$FIREBASE_SERVICE_ACCOUNT_JSON" ]; then
-            echo "Missing FIREBASE_SERVICE_ACCOUNT_CLEVER_C5B37 repository secret."
+            echo "Missing FIREBASE_SERVICE_ACCOUNT_CLASS_NEXUS_2B7DB repository secret."
             exit 1
           fi
           printf '%s' "$FIREBASE_SERVICE_ACCOUNT_JSON" > "$RUNNER_TEMP/firebase-service-account.json"
@@ -36,7 +36,7 @@ jobs:
           npm run build
         env:
           NEXT_PUBLIC_FIREBASE_API_KEY: ${{ vars.NEXT_PUBLIC_FIREBASE_API_KEY }}
-          NEXT_PUBLIC_FIREBASE_PROJECT_ID: clever-c5b37
+          NEXT_PUBLIC_FIREBASE_PROJECT_ID: class-nexus-2b7db
           NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN: ${{ vars.NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN }}
           NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET: ${{ vars.NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET }}
           NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID: ${{ vars.NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID }}
@@ -48,5 +48,5 @@ jobs:
           npm install
           npm run build
 
-      - name: Deploy to the preserved Firebase project
-        run: npx firebase-tools deploy --only hosting,functions --project clever-c5b37 --non-interactive
+      - name: Deploy to Class Nexus Firebase project
+        run: npx firebase-tools deploy --only hosting,functions --project class-nexus-2b7db --non-interactive

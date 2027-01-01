@@ -1,6 +1,5 @@
 {
   "hosting": {
-    "site": "syllabus-ad688",
     "public": "out",
     "ignore": [
       "firebase.json",
