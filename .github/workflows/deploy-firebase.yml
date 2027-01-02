@@ -20,7 +20,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Block unsafe Firebase rules
+      - name: Block unsafe Firebase rules and legacy credentials
         run: node scripts/check-firebase-rules.mjs
 
       - name: Set up Node.js
@@ -31,10 +31,10 @@ jobs:
 
       - name: Check deployment credentials
         env:
-          FIREBASE_SERVICE_ACCOUNT_JSON: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_CLASS_NEXUS_2B7DB }}
+          FIREBASE_SERVICE_ACCOUNT_JSON: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_JSON }}
         run: |
           if [ -z "$FIREBASE_SERVICE_ACCOUNT_JSON" ]; then
-            echo "::error::Missing FIREBASE_SERVICE_ACCOUNT_CLASS_NEXUS_2B7DB repository secret."
+            echo "::error::Missing FIREBASE_SERVICE_ACCOUNT_JSON repository secret for clever-c5b37."
             exit 1
           fi
           printf '%s' "$FIREBASE_SERVICE_ACCOUNT_JSON" > "$RUNNER_TEMP/firebase-service-account.json"
@@ -47,11 +47,11 @@ jobs:
         run: npm run build
         env:
           NEXT_PUBLIC_FIREBASE_API_KEY: ${{ vars.NEXT_PUBLIC_FIREBASE_API_KEY }}
-          NEXT_PUBLIC_FIREBASE_PROJECT_ID: class-nexus-2b7db
+          NEXT_PUBLIC_FIREBASE_PROJECT_ID: clever-c5b37
           NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN: ${{ vars.NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN }}
           NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET: ${{ vars.NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET }}
           NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID: ${{ vars.NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID }}
           NEXT_PUBLIC_FIREBASE_APP_ID: ${{ vars.NEXT_PUBLIC_FIREBASE_APP_ID }}
 
       - name: Deploy Hosting only
-        run: npx --yes firebase-tools deploy --only hosting --project class-nexus-2b7db --non-interactive
+        run: npx --yes firebase-tools deploy --only hosting --project clever-c5b37 --non-interactive
