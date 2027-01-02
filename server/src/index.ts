@@ -33,7 +33,7 @@ app.use((error: unknown, _req: express.Request, res: express.Response, _next: ex
   res.status(500).json({ error: "Internal server error." });
 });
 
-let server: ReturnType<typeof app.listen>;
+let server: ReturnType<typeof app.listen> | undefined;
 async function start(): Promise<void> {
   await connectDatabase();
   server = app.listen(port, "0.0.0.0", () => console.log(`Class Nexus API listening on port ${port}`));

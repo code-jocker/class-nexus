@@ -10,7 +10,11 @@ if (getApps().length === 0) {
   if (raw) {
     const account = JSON.parse(raw) as { project_id?: string; client_email?: string; private_key?: string };
     if (account.project_id !== projectId) throw new Error("Firebase service-account project does not match FIREBASE_PROJECT_ID.");
-    initializeApp({ credential: cert(account), projectId });
+    if (!account.client_email || !account.private_key) throw new Error("Firebase service-account JSON is incomplete.");
+    initializeApp({
+      credential: cert({ projectId: account.project_id, clientEmail: account.client_email, privateKey: account.private_key }),
+      projectId
+    });
   } else {
     initializeApp({ credential: applicationDefault(), projectId });
   }
