@@ -8,7 +8,7 @@ const BASE32_ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567";
 
 // TOTP secrets must be provisioned per administrator by a trusted backend.
 // Never ship a shared/default secret in browser code.
-export const DEFAULT_ADMIN_TOTP_SECRET = process.env.NEXT_PUBLIC_ADMIN_TOTP_SECRET || "";
+export const DEFAULT_ADMIN_TOTP_SECRET = "";
 
 /**
  * Decodes a Base32 string into a Uint8Array byte buffer
