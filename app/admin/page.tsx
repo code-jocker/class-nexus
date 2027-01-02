@@ -8,6 +8,7 @@ import { getAdminSession, logoutAdmin, getStoredSession, subscribeToAdminSession
 import dynamic from "next/dynamic";
 import { Trade } from "@/types/auth";
 import { useRouter } from "next/navigation";
+import { auth } from "@/lib/firebase";
 
 const TabLoadingPlaceholder = () => (
   <div className="flex flex-col items-center justify-center p-16 rounded-2xl border border-[#2E2E34]/60 bg-[#141416]/50 backdrop-blur-md text-[#A1A1AA]">
@@ -135,11 +136,21 @@ export default function AdminDashboardPage() {
         const currentAdmin = getAdminSession();
         const currentStudent = getStoredSession();
 
-        if (!currentAdmin || currentAdmin.role !== "teacher") {
+        const firebaseUser = auth?.currentUser;
+        const tokenResult = firebaseUser ? await firebaseUser.getIdTokenResult(true) : null;
+        const hasTeacherAdminClaim = tokenResult?.claims?.teacherAdmin === true;
+
+        // localStorage is only a display cache; it is never accepted as proof
+        // of administrator authorization.
+        if (!currentAdmin || currentAdmin.role !== "teacher" ||
+            !firebaseUser || !hasTeacherAdminClaim ||
+            firebaseUser.uid !== currentAdmin.uid) {
+          if (auth?.currentUser) await auth.signOut();
           if (isMounted) {
             setStudentSession(currentStudent);
             setAdminUser(null);
             setLoading(false);
+            router.replace("/admin/login");
           }
           return;
         }

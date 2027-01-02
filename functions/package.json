@@ -7,7 +7,8 @@
   },
   "scripts": {
     "build": "tsc",
-    "lint": "tsc --noEmit"
+    "lint": "tsc --noEmit",
+    "provision:teacher-admin": "node scripts/provision-teacher-admin.cjs"
   },
   "dependencies": {
     "firebase-admin": "^13.0.0",
