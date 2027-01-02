@@ -31,21 +31,21 @@ jobs:
         run: npx tsc --noEmit
         env:
           NEXT_PUBLIC_FIREBASE_API_KEY: ci-placeholder
-          NEXT_PUBLIC_FIREBASE_PROJECT_ID: class-nexus-2b7db
-          NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN: class-nexus-2b7db.firebaseapp.com
-          NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET: class-nexus-2b7db.firebasestorage.app
-          NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID: "522845540922"
-          NEXT_PUBLIC_FIREBASE_APP_ID: 1:522845540922:web:cf0a41643af056113c5b03
+          NEXT_PUBLIC_FIREBASE_PROJECT_ID: clever-c5b37
+          NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN: clever-c5b37.firebaseapp.com
+          NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET: clever-c5b37.firebasestorage.app
+          NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID: "000000000000"
+          NEXT_PUBLIC_FIREBASE_APP_ID: 1:000000000000:web:ci-placeholder
 
       - name: Build static web app
         run: npm run build
         env:
           NEXT_PUBLIC_FIREBASE_API_KEY: ci-placeholder
-          NEXT_PUBLIC_FIREBASE_PROJECT_ID: class-nexus-2b7db
-          NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN: class-nexus-2b7db.firebaseapp.com
-          NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET: class-nexus-2b7db.firebasestorage.app
-          NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID: "522845540922"
-          NEXT_PUBLIC_FIREBASE_APP_ID: 1:522845540922:web:cf0a41643af056113c5b03
+          NEXT_PUBLIC_FIREBASE_PROJECT_ID: clever-c5b37
+          NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN: clever-c5b37.firebaseapp.com
+          NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET: clever-c5b37.firebasestorage.app
+          NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID: "000000000000"
+          NEXT_PUBLIC_FIREBASE_APP_ID: 1:000000000000:web:ci-placeholder
 
       - name: Install Functions dependencies
         working-directory: functions
