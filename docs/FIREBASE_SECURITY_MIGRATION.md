@@ -46,6 +46,26 @@ Do not infer access from a client-supplied role, UID, username, or localStorage 
 - Do not expose a callable function that lets a user grant their own role.
 - Require App Check where appropriate, while remembering App Check is not a substitute for user authorization.
 
+### 3a. Provision the first Teacher Admin through a trusted operator
+
+A non-callable Admin SDK CLI script is available at `functions/scripts/provision-teacher-admin.cjs`. It:
+- requires Application Default Credentials from a trusted operator environment;
+- refuses to run unless the selected project is exactly `clever-c5b37`;
+- requires an existing Firebase Authentication account with a verified email;
+- preserves existing custom claims and sets only `teacherAdmin: true`;
+- does not expose an HTTP/callable endpoint that lets a user grant themselves access.
+
+On a trusted administrator workstation, authenticate with Google Application Default Credentials, then run in PowerShell:
+
+```powershell
+gcloud auth application-default login
+$env:GCLOUD_PROJECT = "clever-c5b37"
+$env:TEACHER_ADMIN_EMAIL = "verified-account@example.com"
+npm --prefix functions run provision:teacher-admin
+```
+
+Use the actual verified Firebase Authentication email in place of the example. Never put a service-account key or password in the repository or chat. This command must be run only by a trusted project operator. After provisioning, the user must refresh their Firebase ID token and sign in again. This establishes the custom claim; it does not replace the still-required Firestore and Storage rules migration.
+
 ### 4. Replace password recovery
 
 Use Firebase Authentication's supported email-action password reset flow for email-backed accounts. For accounts without email, design a teacher-mediated recovery process with server-side authorization, rate limiting, short-lived one-time codes, and audit logging. Never return recovery secrets in an ordinary client response or store them in plaintext.
