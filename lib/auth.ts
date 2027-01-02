@@ -1,9 +1,8 @@
 import { UserProfile, StudentLevel } from "@/types/auth";
 import { getAllUserProfiles, registerUserProfile, logActivity } from "./db";
 import { auth, db, isFirebaseConfigured } from "./firebase";
-import { signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut } from "firebase/auth";
+import { signInWithEmailAndPassword, signOut, getIdTokenResult } from "firebase/auth";
 import { doc, setDoc, onSnapshot } from "firebase/firestore";
-import { verifyTOTPCode } from "./totp";
 
 const CURRENT_USER_KEY = "syllabus_platform_current_user_v1";
 const ADMIN_SESSION_KEY = "syllabus_platform_admin_session_v1";
@@ -64,13 +63,6 @@ export function getAdminSession(): UserProfile | null {
     if (Date.now() > session.sessionExpiresAt) {
       localStorage.removeItem(ADMIN_SESSION_KEY);
       return null;
-    }
-
-    if (session.role === "teacher" && (session.fullName === "Teacher Admin" || !session.fullName)) {
-      session.fullName = "Josef Marie";
-      try {
-        localStorage.setItem(ADMIN_SESSION_KEY, JSON.stringify(session));
-      } catch (e) {}
     }
 
     return session;
@@ -312,93 +304,62 @@ export function saveAdminSession(admin: UserProfile | null) {
 export async function loginAdmin(
   email: string,
   password: string,
-  totpCode?: string
+  _totpCode?: string
 ): Promise<{ success: boolean; admin?: UserProfile; requires2FA?: boolean; message?: string }> {
   const cleanEmail = email.trim().toLowerCase();
-
-  // Strict email check: only the designated teacher email is permitted
-  if (cleanEmail !== "layjoe0001@gmail.com") {
-    return { success: false, message: "Unauthorized: This email does not have Teacher Admin privileges." };
-  }
 
   if (!auth) {
     return { success: false, message: "Authentication service unavailable." };
   }
 
-  // 1. Authenticate credentials with Firebase Authentication
-  let authenticatedUid = "";
-  let displayName = "Josef Marie";
-
   try {
+    // Firebase Authentication proves the account identity. It does not grant
+    // Teacher Admin access; that requires a trusted server-assigned custom claim.
     const userCred = await signInWithEmailAndPassword(auth, cleanEmail, password);
-    authenticatedUid = userCred.user.uid;
-    displayName = userCred.user.displayName || "Josef Marie";
-  } catch (err: any) {
-    // If account doesn't exist in Firebase Auth yet, try creating it with this password
-    if (err.code === "auth/user-not-found" || err.message?.includes("user-not-found")) {
-      try {
-        const newCred = await createUserWithEmailAndPassword(auth, cleanEmail, password);
-        authenticatedUid = newCred.user.uid;
-        displayName = "Josef Marie";
-      } catch (createErr: any) {
-        return { success: false, message: "Failed to initialize teacher admin: " + (createErr.message || "") };
-      }
-    } else {
-      console.warn("Firebase Auth sign in failed:", err.code || err.message);
-      return { 
-        success: false, 
-        message: "Invalid Teacher Admin email or password. Access denied." 
+    const tokenResult = await getIdTokenResult(userCred.user, true);
+
+    if (tokenResult.claims.teacherAdmin !== true) {
+      await signOut(auth);
+      return {
+        success: false,
+        message: "This account is not authorized as a Teacher Portal administrator. Ask the project administrator to review access."
       };
     }
-  }
 
-  // 2. If password is verified, check 2FA code
-  if (!totpCode) {
-    return { 
-      success: false, 
-      requires2FA: true, 
-      message: "Password verified. Please enter your 6-digit Authenticator code to complete login." 
+    const adminProfile: UserProfile = {
+      uid: userCred.user.uid,
+      fullName: userCred.user.displayName || "Teacher Administrator",
+      email: userCred.user.email || cleanEmail,
+      username: cleanEmail,
+      tradeId: "all",
+      level: "Level 5",
+      role: "teacher",
+      status: "approved",
+      createdAt: new Date().toISOString(),
+      sessionIssuedAt: Date.now(),
+      sessionExpiresAt: Date.now() + 30 * 60 * 1000,
+    };
+
+    saveAdminSession(adminProfile);
+    saveStoredSession(null);
+
+    await logActivity({
+      userId: adminProfile.uid,
+      userName: adminProfile.fullName,
+      userEmail: adminProfile.email,
+      userLevel: adminProfile.level,
+      action: "ADMIN_LOGIN",
+      details: "Teacher administrator signed in after Firebase custom-claim verification."
+    });
+
+    return { success: true, admin: adminProfile };
+  } catch (err: any) {
+    console.warn("Teacher Admin sign-in failed:", err?.code || "unknown");
+    return {
+      success: false,
+      message: "Sign-in failed. Check the email and password, then try again."
     };
   }
-
-  // 3. Verify the 6-digit TOTP code
-  const isCodeValid = await verifyTOTPCode(totpCode);
-  if (!isCodeValid) {
-    return { 
-      success: false, 
-      requires2FA: true, 
-      message: "Invalid or expired 6-digit code. Please check your Google Authenticator app and try again." 
-    };
-  }
-
-  // 4. Issue Admin Session with 30-minute expiry
-  const adminProfile: UserProfile = {
-    uid: authenticatedUid,
-    fullName: "Josef Marie",
-    email: cleanEmail,
-    username: "layjoe",
-    tradeId: "all",
-    level: "Level 5",
-    role: "teacher",
-    status: "approved",
-    createdAt: new Date().toISOString(),
-    sessionIssuedAt: Date.now(),
-    sessionExpiresAt: Date.now() + 30 * 60 * 1000, // 30 minutes
-  };
-
-  saveAdminSession(adminProfile);
-  saveStoredSession(null); // Clear student session to prevent crossover
-
-  await logActivity({
-    userId: adminProfile.uid,
-    userName: "Josef Marie",
-    userEmail: adminProfile.email,
-    userLevel: adminProfile.level,
-    action: "ADMIN_LOGIN",
-    details: "Josef Marie logged into management portal (2FA Authenticator Verified)",
-  });
-
-  return { success: true, admin: adminProfile };
 }
 
 export async function logoutAdmin() {
@@ -602,8 +563,6 @@ export async function checkUsernameAvailability(
 // ----------------------------------------------------
 // PASSWORD RECOVERY & RESET CODE FLOW
 // ----------------------------------------------------
-const MASTER_TEACHER_RESET_PASSCODE = "998877"; // Emergency offline bypass for classroom teachers
-
 export async function requestPasswordReset(
   identifier: string
 ): Promise<{ success: boolean; message: string; recoveryCode?: string }> {
@@ -673,13 +632,12 @@ export async function resetPasswordWithRecoveryCode(
     return { success: false, message: "Account not found." };
   }
 
-  // Allow either active 6-digit recovery code or the master teacher emergency bypass
-  const isMasterBypass = trimmedCode === MASTER_TEACHER_RESET_PASSCODE;
-  const isCodeValid = found.recoveryCode && 
-    found.recoveryCode === trimmedCode && 
+  // Only the account's active, unexpired recovery code is accepted.
+  const isCodeValid = found.recoveryCode &&
+    found.recoveryCode === trimmedCode &&
     (!found.recoveryCodeExpiresAt || Date.now() <= found.recoveryCodeExpiresAt);
 
-  if (!isMasterBypass && !isCodeValid) {
+  if (!isCodeValid) {
     return { success: false, message: "Invalid or expired recovery code. Please request a new one." };
   }
 
@@ -698,7 +656,7 @@ export async function resetPasswordWithRecoveryCode(
     userEmail: found.email || `${found.username} (No Email)`,
     userLevel: found.level,
     action: "PASSWORD_RESET_COMPLETED",
-    details: `Password successfully updated via recovery code verification (${isMasterBypass ? 'Teacher Override' : 'Student Code'}).`,
+    details: "Password successfully updated via recovery code verification.",
   });
 
   return { success: true, message: "Password reset successful! You can now log in." };
