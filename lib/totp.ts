@@ -6,9 +6,9 @@
 
 const BASE32_ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567";
 
-// Default admin TOTP secret (Base32 format, 32 characters)
-export const DEFAULT_ADMIN_TOTP_SECRET = 
-  process.env.NEXT_PUBLIC_ADMIN_TOTP_SECRET || "MZXW6YTBOJUW4ZZAMZXW6YTBOJUW4ZZA";
+// TOTP secrets must be provisioned per administrator by a trusted backend.
+// Never ship a shared/default secret in browser code.
+export const DEFAULT_ADMIN_TOTP_SECRET = process.env.NEXT_PUBLIC_ADMIN_TOTP_SECRET || "";
 
 /**
  * Decodes a Base32 string into a Uint8Array byte buffer
@@ -35,6 +35,9 @@ export async function generateTOTPCode(
   secretBase32: string = DEFAULT_ADMIN_TOTP_SECRET,
   timeOffsetSteps: number = 0
 ): Promise<string> {
+  if (!secretBase32 || !/^[A-Z2-7]+=*$/i.test(secretBase32)) {
+    throw new Error("A privately provisioned TOTP secret is required.");
+  }
   const step = 30; // 30 seconds interval
   const epoch = Math.floor(Date.now() / 1000);
   const counter = Math.floor(epoch / step) + timeOffsetSteps;
@@ -83,7 +86,7 @@ export async function verifyTOTPCode(
   token: string,
   secretBase32: string = DEFAULT_ADMIN_TOTP_SECRET
 ): Promise<boolean> {
-  if (!token) return false;
+  if (!token || !secretBase32) return false;
   const cleanToken = token.trim().replace(/\s+/g, "");
   if (cleanToken.length !== 6 || !/^\d{6}$/.test(cleanToken)) {
     return false;
