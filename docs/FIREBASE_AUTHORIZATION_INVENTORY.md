@@ -52,7 +52,7 @@ those queries and testing every user flow in the Firebase Emulator.
 4. Change collection-wide reads to owner-scoped queries and separate teacher-only operations.
 5. Inventory all Storage references and define ownership-based paths.
 6. Add Firebase Emulator tests for student A vs student B, unauthenticated users, ordinary teachers, and teacher admins.
-7. Only after tests pass, deploy Firestore and Storage rules to `class-nexus-2b7db`.
+7. Only after tests pass, deploy Firestore and Storage rules to `clever-c5b37`.
 8. Deploy Functions and Hosting separately, verify workflows, then test student and teacher journeys.
 
 ## Current CI gate
