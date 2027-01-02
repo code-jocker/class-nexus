@@ -24,6 +24,9 @@ jobs:
       - name: Block unsafe Firebase rules
         run: node scripts/check-firebase-rules.mjs
 
+      - name: Validate trusted admin provisioning script
+        run: node --check functions/scripts/provision-teacher-admin.cjs
+
       - name: Install web dependencies
         run: npm ci
 
